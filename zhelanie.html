@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Загадай желание</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="snowfall"></div>
+
+  <main class="wish-screen">
+    <h1 id="wish-title" aria-live="polite">Загадай желание</h1>
+    <p class="wish-hint" id="wish-hint">Загадайте желание и задуйте свечу</p>
+
+    <div class="candle-scene" id="candle-scene" role="button" tabindex="0" aria-label="Задуть свечу">
+      <div class="glow" id="glow"></div>
+      <div class="flame" id="flame"></div>
+      <div class="smoke" id="smoke"><span></span><span></span><span></span></div>
+      <div class="wick"></div>
+      <div class="candle"></div>
+    </div>
+
+    <form class="wish-form" id="wish-form">
+      <input
+        type="text"
+        class="wish-input"
+        id="wish-input"
+        placeholder="Ваше желание"
+        autocomplete="off"
+        required
+      >
+      <button type="submit" class="wish-button">Загадать</button>
+    </form>
+
+    <p class="wish-click-hint" id="click-hint">Нажми на свечу</p>
+    <a href="index.html" class="back-link wish-back" id="wish-back">← Вернуться на главную</a>
+  </main>
+
+  <script>
+    const scene = document.getElementById('candle-scene');
+    const flame = document.getElementById('flame');
+    const glow = document.getElementById('glow');
+    const smoke = document.getElementById('smoke');
+
+    const form = document.getElementById('wish-form');
+    const input = document.getElementById('wish-input');
+    const title = document.getElementById('wish-title');
+    const hint = document.getElementById('wish-hint');
+    const clickHint = document.getElementById('click-hint');
+    const back = document.getElementById('wish-back');
+
+    let wishSubmitted = false;
+    let blown = false;
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      if (!input.value.trim()) {
+        input.focus();
+        return;
+      }
+
+      // Очищаем поле «для перестраховки»
+      input.value = '';
+
+      // Плавно прячем форму и верхнюю подсказку
+      form.classList.add('is-hidden');
+      hint.classList.add('is-hidden');
+
+      // Плавно показываем подсказку «Нажми на свечу»
+      clickHint.classList.add('is-visible');
+
+      wishSubmitted = true;
+
+      // После анимации полностью убираем форму и верхнюю подсказку
+      setTimeout(() => {
+        form.hidden = true;
+        hint.hidden = true;
+      }, 450);
+
+      // Чтобы с клавиатуры сразу можно было задуть свечу
+      scene.focus();
+    });
+
+    function blowOut() {
+      if (!wishSubmitted || blown) return;
+      blown = true;
+
+      flame.classList.add('is-out');
+      glow.classList.add('is-out');
+      smoke.classList.add('is-visible');
+
+      title.textContent = 'Желание загадано';
+
+      // Плавно убираем подсказку и показываем ссылку
+      clickHint.classList.remove('is-visible');
+      back.classList.add('is-visible');
+
+      setTimeout(() => {
+        clickHint.hidden = true;
+      }, 350);
+    }
+
+    scene.addEventListener('click', blowOut);
+    scene.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        blowOut();
+      }
+    });
+  </script>
+</body>
+</html>
